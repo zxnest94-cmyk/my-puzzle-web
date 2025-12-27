@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>๏ ปริศนา ๏</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Sarabun', sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    .riddle-realm {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .input-portal {
+      position: relative;
+      z-index: 10;
+      margin-bottom: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .mystical-input {
+      width: 500px;
+      max-width: 90vw;
+      padding: 20px 30px;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 8px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.3);
+      border: none;
+      border-bottom: 3px solid;
+      outline: none;
+      transition: all 0.4s ease;
+      font-family: 'Sarabun', sans-serif;
+    }
+
+    .mystical-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mystical-input::placeholder {
+      opacity: 0.4;
+      letter-spacing: 4px;
+    }
+
+    .mystical-input:focus {
+      background: rgba(0, 0, 0, 0.5);
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .submit-seal {
+      width: 80px;
+      height: 80px;
+      font-size: 48px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px solid;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      font-family: 'Sarabun', sans-serif;
+      backdrop-filter: blur(5px);
+      outline: none;
+    }
+
+    .submit-seal:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .submit-seal:hover:not(:disabled) {
+      transform: scale(1.15) rotate(90deg);
+      box-shadow: 0 0 30px currentColor;
+    }
+
+    .submit-seal:active:not(:disabled) {
+      transform: scale(0.95) rotate(180deg);
+    }
+
+    .clues-constellation {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      height: 500px;
+    }
+
+    .clue-fragment {
+      position: absolute;
+      font-size: 24px;
+      font-weight: 300;
+      letter-spacing: 6px;
+      padding: 15px 25px;
+      border-radius: 8px;
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      animation: clueAppear 1s ease-out forwards;
+      cursor: default;
+      transition: all 0.4s ease;
+      user-select: none;
+    }
+
+    .clue-fragment:hover {
+      transform: scale(1.1);
+      opacity: 1 !important;
+    }
+
+    @keyframes clueAppear {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 0.75;
+        transform: translateY(0);
+      }
+    }
+
+    .clue-1 {
+      top: 10%;
+      left: 15%;
+      animation-delay: 0.2s;
+    }
+
+    .clue-2 {
+      top: 15%;
+      right: 20%;
+      animation-delay: 0.5s;
+    }
+
+    .clue-3 {
+      top: 45%;
+      left: 10%;
+      animation-delay: 0.8s;
+    }
+
+    .clue-4 {
+      top: 50%;
+      right: 15%;
+      animation-delay: 1.1s;
+    }
+
+    .success-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 1000;
+      backdrop-filter: blur(15px);
+    }
+
+    .success-overlay.revealed {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .success-text {
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: 20px;
+      text-align: center;
+      margin-bottom: 40px;
+      animation: successPulse 2s ease-in-out infinite;
+      text-shadow: 0 0 40px currentColor;
+    }
+
+    @keyframes successPulse {
+      0%, 100% {
+        opacity: 0.8;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    .instruction-hint {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    .error-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .error-overlay.revealed {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .error-text {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 15px;
+      text-align: center;
+      color: #8B0000;
+      animation: errorShake 0.8s ease-in-out;
+      text-shadow: 0 0 30px #8B0000;
+    }
+
+    @keyframes errorShake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-10px);
+      }
+      20%, 40%, 60%, 80% {
+        transform: translateX(10px);
+      }
+    }
+
+    .limit-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 1000;
+      backdrop-filter: blur(15px);
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .limit-overlay.revealed {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .limit-text {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: 15px;
+      text-align: center;
+      color: #d4af37;
+      margin-bottom: 20px;
+      text-shadow: 0 0 40px #d4af37;
+    }
+
+    .limit-subtitle {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 6px;
+      opacity: 0.8;
+      text-align: center;
+      color: #d4af37;
+    }
+
+    .dynasty-ornament {
+      position: absolute;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .ornament-top-left {
+      top: 5%;
+      left: 5%;
+      font-size: 80px;
+    }
+
+    .ornament-top-right {
+      top: 5%;
+      right: 5%;
+      font-size: 80px;
+    }
+
+    .ornament-bottom-left {
+      bottom: 5%;
+      left: 5%;
+      font-size: 80px;
+    }
+
+    .ornament-bottom-right {
+      bottom: 5%;
+      right: 5%;
+      font-size: 80px;
+    }
+
+    @media (max-width: 768px) {
+      .mystical-input {
+        width: 90%;
+        font-size: 20px;
+        letter-spacing: 4px;
+      }
+
+      .submit-seal {
+        width: 65px;
+        height: 65px;
+        font-size: 38px;
+      }
+
+      .clue-fragment {
+        font-size: 18px;
+        letter-spacing: 3px;
+        padding: 10px 15px;
+      }
+
+      .success-text {
+        font-size: 40px;
+        letter-spacing: 10px;
+      }
+
+      .error-text {
+        font-size: 38px;
+        letter-spacing: 10px;
+      }
+
+      .limit-text {
+        font-size: 32px;
+        letter-spacing: 8px;
+      }
+
+      .limit-subtitle {
+        font-size: 18px;
+        letter-spacing: 4px;
+      }
+
+      .clues-constellation {
+        height: 400px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="riddle-realm" id="riddleRealm">
+   <div class="dynasty-ornament ornament-top-left">
+    ๏
+   </div>
+   <div class="dynasty-ornament ornament-top-right">
+    ๚
+   </div>
+   <div class="dynasty-ornament ornament-bottom-left">
+    ๛
+   </div>
+   <div class="dynasty-ornament ornament-bottom-right">
+    ๏
+   </div>
+   <div class="input-portal"><input type="text" class="mystical-input" id="answerInput" placeholder=""> <button class="submit-seal" id="submitButton">๏</button>
+   </div>
+   <div class="clues-constellation" id="cluesContainer">
+    <div class="clue-fragment clue-1" id="clue1"></div>
+    <div class="clue-fragment clue-2" id="clue2"></div>
+    <div class="clue-fragment clue-3" id="clue3"></div>
+    <div class="clue-fragment clue-4" id="clue4"></div>
+   </div>
+   <div class="success-overlay" id="successOverlay">
+    <div class="success-text" id="successText">
+     คุณทายถูกต้อง
+    </div>
+    <div class="instruction-hint" id="instructionHint">
+     บันทึกหน้าจอนี้และส่งให้ผู้ดูแลระบบ
+    </div>
+   </div>
+   <div class="error-overlay" id="errorOverlay">
+    <div class="error-text" id="errorText">
+     คุณตอบผิด
+    </div>
+   </div>
+   <div class="limit-overlay" id="limitOverlay">
+    <div class="limit-text">
+     คุณเล่นครบ 4 ครั้งแล้ว
+    </div>
+    <div class="limit-subtitle">
+     กรุณากลับมาใหม่ในวันถัดไป
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0a0a0a",
+      text_color: "#d4af37",
+      input_color: "#c9a961",
+      clue_bg_color: "#2a2416",
+      accent_color: "#1a1510",
+      font_family: "Sarabun",
+      font_size: 16,
+      success_message: "คุณทายถูกต้อง",
+      instruction_hint: "บันทึกหน้าจอนี้และส่งให้ผู้ดูแลระบบ",
+      
+      clue_1_1: "เมื่อเวลาแบ่งสอง",
+      clue_1_2: "จันทราขาดเคี้ยว",
+      clue_1_3: "ร่างกายแยกเป็นซีก",
+      clue_1_4: "เส้นกลางแบ่งแดน",
+      answer_1: "ครึ่ง",
+      
+      clue_2_1: "ดวงอาทิตย์ประทาน",
+      clue_2_2: "ความรู้สว่างไสว",
+      clue_2_3: "ไฟกระจายรอบทิศ",
+      clue_2_4: "ดาวนำหนทาง",
+      answer_2: "แสง",
+      
+      clue_3_1: "แม่น้ำเดินทาง",
+      clue_3_2: "เวลาไม่หยุดนิ่ง",
+      clue_3_3: "ชีวิตเคลื่อนไป",
+      clue_3_4: "โลหิตสัญจร",
+      answer_3: "ไหล",
+      
+      clue_4_1: "สิ่งที่สัมผัสแต่มองไม่เห็น",
+      clue_4_2: "พัดผ่านสนธยา",
+      clue_4_3: "พาเมฆล่องลอย",
+      clue_4_4: "กระซิบบอกเล่า",
+      answer_4: "ลม",
+      
+      clue_5_1: "ตามติดร่างไป",
+      clue_5_2: "ปรากฏเมื่อมีแสง",
+      clue_5_3: "ฉายบนพื้นดิน",
+      clue_5_4: "สะท้อนความจริง",
+      answer_5: "เงา",
+      
+      clue_6_1: "ผู้ปกครองฟากฟ้า",
+      clue_6_2: "สัตว์ศักดิ์สิทธิ์เก้าเล็บ",
+      clue_6_3: "ฝนฟ้าขึ้นอยู่กับผู้นี้",
+      clue_6_4: "ราชาแห่งเกล็ด",
+      answer_6: "มังกร",
+      
+      clue_7_1: "สิ่งที่งานในสวน",
+      clue_7_2: "ความงามไม่คงทน",
+      clue_7_3: "กลิ่นหอมล่อใจ",
+      clue_7_4: "โปรยกลีบถวาย",
+      answer_7: "บุปผา",
+      
+      clue_8_1: "ลอยสูงบนฟ้า",
+      clue_8_2: "แปรเปลี่ยนรูปร่าง",
+      clue_8_3: "บ่งบอกสายฝน",
+      clue_8_4: "ปกคลุมดวงอาทิตย์",
+      answer_8: "เมฆ",
+      
+      clue_9_1: "ปรากฏยามราตรี",
+      clue_9_2: "แปรเปลี่ยนทุกสิบห้าวัน",
+      clue_9_3: "เจ้าของน้ำขึ้นน้ำลง",
+      clue_9_4: "แสงสะท้อนจากดวงอื่น",
+      answer_9: "ดวงจันทร์",
+      
+      clue_10_1: "สิ่งที่เขียนไว้แล้ว",
+      clue_10_2: "เส้นทางชีวิตกำหนด",
+      clue_10_3: "ไม่มีใครหนีพ้น",
+      clue_10_4: "สวรรค์จัดสรร",
+      answer_10: "ชะตา",
+      
+      clue_11_1: "ด้านมืดแห่งสรรพสิ่ง",
+      clue_11_2: "ความเย็นเงียบสงบ",
+      clue_11_3: "ฝ่ายหญิงในธรรมชาติ",
+      clue_11_4: "คู่กับด้านตรงข้าม",
+      answer_11: "หยิน",
+      
+      clue_12_1: "ด้านสว่างแห่งสรรพสิ่ง",
+      clue_12_2: "ความร้อนเคลื่อนไหว",
+      clue_12_3: "ฝ่ายชายในธรรมชาติ",
+      clue_12_4: "สมดุลกับอีกครึ่ง",
+      answer_12: "หยาง",
+      
+      clue_13_1: "ทำนายชีวิตคน",
+      clue_13_2: "โคจรบนท้องฟ้า",
+      clue_13_3: "ทั้งเก้าครอบครอง",
+      clue_13_4: "บงการดวงชะตา",
+      answer_13: "เคราะห์",
+      
+      clue_14_1: "กระจายทั่วห้วงอากาศ",
+      clue_14_2: "ส่องแสงยามค่ำคืน",
+      clue_14_3: "มากมายนับไม่ถ้วน",
+      clue_14_4: "นักเดินทางใช้นำหนทาง",
+      answer_14: "ดารา",
+      
+      clue_15_1: "ปกคลุมยามเช้า",
+      clue_15_2: "บดบังสายตา",
+      clue_15_3: "ความชื้นลอยตัว",
+      clue_15_4: "ทำให้ทางสับสน",
+      answer_15: "หมอก",
+      
+      clue_16_1: "สิ่งที่ติดตัวมา",
+      clue_16_2: "บุญกุศลสั่งสม",
+      clue_16_3: "เกิดมาพร้อมกับชีวิต",
+      clue_16_4: "กำหนดความสุขทุกข์",
+      answer_16: "วาสนา",
+      
+      clue_17_1: "รองรับทุกสิ่ง",
+      clue_17_2: "บ่มเพาะชีวิต",
+      clue_17_3: "แม่แห่งสรรพสิ่ง",
+      clue_17_4: "กลับคืนสู่นี่ในที่สุด",
+      answer_17: "ดิน",
+      
+      clue_18_1: "เชือกที่มองไม่เห็น",
+      clue_18_2: "ความสัมพันธ์เชื่อมโยง",
+      clue_18_3: "กรรมจากอดีต",
+      clue_18_4: "ดึงดูดสองวิญญาณ",
+      answer_18: "ผูกพัน",
+      
+      clue_19_1: "เมื่อดวงอาทิตย์หลับใหล",
+      clue_19_2: "เวลาแห่งความมืด",
+      clue_19_3: "ดวงจันทร์ครองฟ้า",
+      clue_19_4: "ครึ่งหนึ่งของวัน",
+      answer_19: "รัตติกาล",
+      
+      clue_20_1: "กระหน่ำจากฟากฟ้า",
+      clue_20_2: "ลมฝนรวมพล",
+      clue_20_3: "พลังทำลายล้าง",
+      clue_20_4: "ธรรมชาติโกรธแค้น",
+      answer_20: "พายุ"
+    };
+
+    let currentClueSet = 1;
+    let wrongAttempts = 0;
+    let usedClueSets = new Set();
+    const totalClueSets = 20;
+    let playData = [];
+    let userId = null;
+    let isDataReady = false;
+
+    function generateUserId() {
+      let id = localStorage.getItem('riddle_user_id');
+      if (!id) {
+        id = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('riddle_user_id', id);
+      }
+      return id;
+    }
+
+    function getTodayDate() {
+      const today = new Date();
+      return today.toISOString().split('T')[0];
+    }
+
+    function getTodayPlayCount() {
+      const today = getTodayDate();
+      return playData.filter(record => record.user_id === userId && record.play_date === today).length;
+    }
+
+    async function checkDailyLimit() {
+      const todayCount = getTodayPlayCount();
+      
+      if (todayCount >= 4) {
+        document.getElementById('limitOverlay').classList.add('revealed');
+        document.getElementById('answerInput').disabled = true;
+        document.getElementById('submitButton').disabled = true;
+        return false;
+      }
+      return true;
+    }
+
+    async function recordPlay() {
+      if (!window.dataSdk || !isDataReady) return true;
+      
+      const todayCount = getTodayPlayCount();
+      
+      if (todayCount >= 4) {
+        document.getElementById('limitOverlay').classList.add('revealed');
+        document.getElementById('answerInput').disabled = true;
+        document.getElementById('submitButton').disabled = true;
+        return false;
+      }
+      
+      const result = await window.dataSdk.create({
+        user_id: userId,
+        play_date: getTodayDate(),
+        play_count: todayCount + 1,
+        timestamp: Date.now()
+      });
+      
+      if (!result.isOk) {
+        console.error('Failed to record play');
+        return false;
+      }
+      
+      return true;
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        playData = data;
+        isDataReady = true;
+        checkDailyLimit();
+      }
+    };
+
+    function getRandomUnusedClueSet() {
+      const availableSets = [];
+      for (let i = 1; i <= totalClueSets; i++) {
+        if (!usedClueSets.has(i)) {
+          availableSets.push(i);
+        }
+      }
+      
+      if (availableSets.length === 0) {
+        usedClueSets.clear();
+        for (let i = 1; i <= totalClueSets; i++) {
+          availableSets.push(i);
+        }
+      }
+      
+      const randomIndex = Math.floor(Math.random() * availableSets.length);
+      const selectedSet = availableSets[randomIndex];
+      usedClueSets.add(selectedSet);
+      return selectedSet;
+    }
+
+    async function onConfigChange(config) {
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const inputColor = config.input_color || defaultConfig.input_color;
+      const clueBgColor = config.clue_bg_color || defaultConfig.clue_bg_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.background = `radial-gradient(ellipse at center, ${accentColor} 0%, ${bgColor} 70%)`;
+      document.body.style.color = textColor;
+
+      const input = document.getElementById('answerInput');
+      input.style.color = inputColor;
+      input.style.borderBottomColor = inputColor;
+      input.style.fontFamily = `${fontFamily}, sans-serif`;
+      input.style.fontSize = `${fontSize * 1.75}px`;
+
+      const clues = document.querySelectorAll('.clue-fragment');
+      clues.forEach(clue => {
+        clue.style.color = textColor;
+        clue.style.background = `${clueBgColor}80`;
+        clue.style.fontFamily = `${fontFamily}, sans-serif`;
+        clue.style.fontSize = `${fontSize * 1.5}px`;
+      });
+
+      const ornaments = document.querySelectorAll('.dynasty-ornament');
+      ornaments.forEach(ornament => {
+        ornament.style.color = textColor;
+      });
+
+      const submitButton = document.getElementById('submitButton');
+      submitButton.style.color = inputColor;
+      submitButton.style.borderColor = inputColor;
+
+      const successText = document.getElementById('successText');
+      successText.style.color = textColor;
+      successText.style.fontFamily = `${fontFamily}, sans-serif`;
+      successText.style.fontSize = `${fontSize * 4}px`;
+      successText.textContent = config.success_message || defaultConfig.success_message;
+
+      const instructionHint = document.getElementById('instructionHint');
+      instructionHint.style.color = textColor;
+      instructionHint.style.fontFamily = `${fontFamily}, sans-serif`;
+      instructionHint.style.fontSize = `${fontSize * 1.25}px`;
+      instructionHint.textContent = config.instruction_hint || defaultConfig.instruction_hint;
+
+      const limitText = document.getElementById('limitOverlay').querySelector('.limit-text');
+      const limitSubtitle = document.getElementById('limitOverlay').querySelector('.limit-subtitle');
+      limitText.style.fontFamily = `${fontFamily}, sans-serif`;
+      limitSubtitle.style.fontFamily = `${fontFamily}, sans-serif`;
+
+      updateClueDisplay(config);
+    }
+
+    function updateClueDisplay(config) {
+      const clue1 = document.getElementById('clue1');
+      const clue2 = document.getElementById('clue2');
+      const clue3 = document.getElementById('clue3');
+      const clue4 = document.getElementById('clue4');
+
+      clue1.textContent = config[`clue_${currentClueSet}_1`] || defaultConfig[`clue_${currentClueSet}_1`];
+      clue2.textContent = config[`clue_${currentClueSet}_2`] || defaultConfig[`clue_${currentClueSet}_2`];
+      clue3.textContent = config[`clue_${currentClueSet}_3`] || defaultConfig[`clue_${currentClueSet}_3`];
+      clue4.textContent = config[`clue_${currentClueSet}_4`] || defaultConfig[`clue_${currentClueSet}_4`];
+    }
+
+    function changeToNewClueSet() {
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const input = document.getElementById('answerInput');
+      
+      currentClueSet = getRandomUnusedClueSet();
+      wrongAttempts = 0;
+      input.value = '';
+
+      const clues = document.querySelectorAll('.clue-fragment');
+      clues.forEach(clue => {
+        clue.style.animation = 'none';
+        clue.style.opacity = '0';
+        clue.style.transform = 'translateY(30px)';
+      });
+
+      setTimeout(() => {
+        updateClueDisplay(config);
+        clues.forEach((clue, index) => {
+          setTimeout(() => {
+            clue.style.animation = 'clueAppear 1s ease-out forwards';
+          }, index * 200);
+        });
+      }, 300);
+    }
+
+    function setupRiddleLogic() {
+      const input = document.getElementById('answerInput');
+      const submitButton = document.getElementById('submitButton');
+      const successOverlay = document.getElementById('successOverlay');
+      const errorOverlay = document.getElementById('errorOverlay');
+
+      submitButton.addEventListener('click', async function() {
+        const userAnswer = input.value.trim();
+
+        if (userAnswer === '') {
+          return;
+        }
+
+        const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+        const correctAnswer = config[`answer_${currentClueSet}`] || defaultConfig[`answer_${currentClueSet}`];
+
+        if (userAnswer === correctAnswer) {
+          wrongAttempts = 0;
+          
+          const canPlay = await recordPlay();
+          if (!canPlay) {
+            return;
+          }
+          
+          successOverlay.classList.add('revealed');
+
+          setTimeout(() => {
+            successOverlay.classList.remove('revealed');
+            changeToNewClueSet();
+          }, 3000);
+        } else {
+          wrongAttempts++;
+          errorOverlay.classList.add('revealed');
+
+          setTimeout(() => {
+            errorOverlay.classList.remove('revealed');
+            
+            if (wrongAttempts >= 2) {
+              setTimeout(() => {
+                changeToNewClueSet();
+              }, 300);
+            }
+          }, 1500);
+        }
+      });
+
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          submitButton.click();
+        }
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.input_color || defaultConfig.input_color,
+              set: (value) => {
+                config.input_color = value;
+                window.elementSdk.setConfig({ input_color: value });
+              }
+            },
+            {
+              get: () => config.clue_bg_color || defaultConfig.clue_bg_color,
+              set: (value) => {
+                config.clue_bg_color = value;
+                window.elementSdk.setConfig({ clue_bg_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => {
+          const values = new Map([
+            ["success_message", config.success_message || defaultConfig.success_message],
+            ["instruction_hint", config.instruction_hint || defaultConfig.instruction_hint]
+          ]);
+          
+          for (let i = 1; i <= totalClueSets; i++) {
+            values.set(`clue_${i}_1`, config[`clue_${i}_1`] || defaultConfig[`clue_${i}_1`]);
+            values.set(`clue_${i}_2`, config[`clue_${i}_2`] || defaultConfig[`clue_${i}_2`]);
+            values.set(`clue_${i}_3`, config[`clue_${i}_3`] || defaultConfig[`clue_${i}_3`]);
+            values.set(`clue_${i}_4`, config[`clue_${i}_4`] || defaultConfig[`clue_${i}_4`]);
+            values.set(`answer_${i}`, config[`answer_${i}`] || defaultConfig[`answer_${i}`]);
+          }
+          
+          return values;
+        }
+      });
+
+      onConfigChange(window.elementSdk.config);
+    } else {
+      onConfigChange(defaultConfig);
+    }
+
+    currentClueSet = getRandomUnusedClueSet();
+    updateClueDisplay(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    setupRiddleLogic();
+
+    async function initializeApp() {
+      userId = generateUserId();
+      
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error('Failed to initialize data SDK');
+          isDataReady = true;
+        }
+      } else {
+        isDataReady = true;
+      }
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b47363e54367337',t:'MTc2NjgyMTY2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
